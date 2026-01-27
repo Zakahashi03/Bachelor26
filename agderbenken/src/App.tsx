@@ -1,35 +1,91 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { supabase } from './supabaseClient'
 import './App.css'
-import './index.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+// Define the type for table data (assuming it's an array of objects)
+type TableData = Record<string, unknown>[]
+
+// Component to render the data table
+const DataTable: React.FC<{ data: TableData }> = ({ data }) => {
+  if (data.length === 0) return null
+
+  // Get column headers from the first row's keys
+  const headers = Object.keys(data[0])
 
   return (
-    <>
-      <div className="bg-blue-800 p-4 text-white">
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
+    <table style={{ borderCollapse: 'collapse', width: '100%', marginTop: '20px' }}>
+      <thead>
+        <tr>
+          {headers.map((header) => (
+            <th key={header} style={{ border: '1px solid #ddd', padding: '8px', textAlign: 'left' }}>
+              {header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((row, index) => (
+          <tr key={index}>
+            {headers.map((header) => (
+              <td key={header} style={{ border: '1px solid #ddd', padding: '8px' }}>
+                {String(row[header])}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function App() {
+  // State for the counter (kept from template, but can be removed if not needed)
+  const [count, setCount] = useState(0)
+  // State for Supabase connection status message
+  const [supabaseStatus, setSupabaseStatus] = useState('')
+  // State for storing fetched table data
+  const [tableData, setTableData] = useState<TableData>([])
+
+  // Function to test Supabase connection by fetching data from 'test1' table
+  const testSupabase = async () => {
+    try {
+      // Fetch up to 5 rows from the 'test1' table
+      const { data, error } = await supabase.from('test1').select('*').limit(5)
+
+      if (error) {
+        // If there's an error, set status and clear data
+        setSupabaseStatus('Error: ' + error.message)
+        setTableData([])
+      } else {
+        // If successful, set status with row count and update data
+        setSupabaseStatus('Supabase connected! Retrieved ' + (data?.length || 0) + ' rows.')
+        setTableData(data || [])
+      }
+    } catch (err) {
+      // Handle any unexpected errors
+      setSupabaseStatus('Connection error: ' + (err instanceof Error ? err.message : String(err)))
+      setTableData([])
+    }
+  }
+
+  return (
+    <div>
+      <h1>Agderbanken - Supabase Test</h1>
       <div className="card">
+        {/* Button to increment counter (from template) */}
         <button onClick={() => setCount((count) => count + 1)}>
           Count is {count}
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
+        {/* Button to test Supabase connection */}
+        <button onClick={testSupabase} style={{ marginLeft: '10px' }}>
+          Test Supabase
+        </button>
+        {/* Display the status message */}
+        <p>{supabaseStatus}</p>
+        {/* Render the data table if there's data */}
+        <DataTable data={tableData} />
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>  
-    </>
+    </div>
   )
 }
 
