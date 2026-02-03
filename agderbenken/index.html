@@ -3,11 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="stylesheet" href="style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>agderbenken</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+
+    <div class="header">
+      <div class="navbar">
+        <div class="nav-logo">
+          <h1>Agderbenken</h1>
+        </div>
+        <div class="hamburger">
+          <span class="bar"></span>
+          <span class="bar"></span>
+          <span class="bar"></span>
+        </div>
+        <div class="nav-menu">
+          <li><a href="" class="t">Forside</a></li>
+          <li><a href="" class="t">Represetanter</a></li>
+          <li><a href="" class="t">Partier</a></li>
+          <li><a href="" class="t">Om Agderbenken</a></li>
+        </div>
+      </div>
+    </div>
+
+<div class="bg"></div>
+
+    <script>
+      // JS TODO
+
+      // select hamburger
+      const hamburger = document.querySelector('.hamburger')
+      // select nav-menu
+      const navMenu = document.querySelector('.nav-menu')
+      // add event listener
+      hamburger.addEventListener('click', mobileMenu)
+
+      // navmenu function
+        // toggle active
+        // toggle active
+      function mobileMenu() {
+        hamburger.classList.toggle('active')
+        navMenu.classList.toggle('active')
+
+      }
+    </script>
   </body>
 </html>
